@@ -101,3 +101,4 @@ nav .brand img{object-fit:contain}
   .hero-actions .soon{position:relative}
 }
 .cta-ico{width:56px;height:56px;color:#5865F2;display:block;margin:0 auto 10px}
+.cta-ico.install{color:var(--accent)}.cta+.cta{margin-top:20px}
