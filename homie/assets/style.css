@@ -100,3 +100,4 @@ nav .brand img{object-fit:contain}
   .hero-actions .soon small{position:absolute;right:16px;font-size:.75em;padding:2px 8px;border-radius:999px;background:var(--line);pointer-events:none}
   .hero-actions .soon{position:relative}
 }
+.cta-ico{width:56px;height:56px;color:#5865F2;display:block;margin:0 auto 10px}
