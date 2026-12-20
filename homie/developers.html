@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Developers · Homie</title>
+<meta name="description" content="Homie: the unified Home menu for Android handhelds. One console-style pause menu for every emulator.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><nav>
+<a class="brand" href="index.html"><img src="assets/mark.png" alt="">Homie</a>
+<a href="setup.html">Setup guide</a>
+<a href="developers.html" aria-current="page">Developers</a>
+<a href="security.html">Security</a>
+<span class="langs"><a href="developers.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="es/developers.html" hreflang="es" lang="es">ES</a></span>
+</nav></div></header>
+<main class="wrap doc">
+<h1>Integrating with Homie</h1>
+<p>Homie works with any emulator out of the box, but it has to guess: which game is running, whether the emulator paused, how to save. A few lines of code in your emulator or launcher remove the guessing, so Homie can pause, save, load, close or open settings <b>through your app</b>, without root, Shizuku or tricks.</p>
+<p>Everything is optional and plain Android: a <code>ContentResolver.call()</code> into Homie and explicit broadcasts back. No SDK, no network, no shell. If Homie isn't installed, the calls simply fail and nothing happens. API version <b>1</b>, Android 11 (API 30) and newer.</p>
+<div class="note">Stability: the names on this page are the public contract. New fields may be added; existing ones won't change meaning within <code>api_version</code> 1.</div>
+
+<h2 id="access">Free beta access for developers</h2>
+<p>Building an emulator or launcher and want to integrate with Homie? You don't need to subscribe to get the betas. Join the <a data-link="discord" href="#">Homie Discord</a> and open a post in the <b>#partner-requests</b> forum (keep private details out of it; we continue by DM), or send the developer a private message, with your app's name, its package name, a link to it, and what you'd like to integrate. You'll get the <b>Partner Dev</b> role, with free access to every beta build and a direct line for API questions.</p>
+
+<h2>Overview</h2>
+<table>
+<tr><th>Direction</th><th>Mechanism</th><th>Used for</th></tr>
+<tr><td>Emulator → Homie</td><td><code>ContentResolver.call()</code> on <code>content://io.github.victorredondo.homie.api</code></td><td>Game started / stopped, capabilities</td></tr>
+<tr><td>Launcher → Homie</td><td>Same <code>call()</code></td><td>"I'm launching game X in emulator Y"</td></tr>
+<tr><td>Homie → Emulator</td><td>Explicit broadcast (<code>setPackage</code>)</td><td>Pause, resume, save, load, exit, settings</td></tr>
+<tr><td>Homie → Launcher</td><td>Explicit broadcast</td><td>The game was closed from Homie</td></tr>
+</table>
+<p>Homie identifies the caller with <code>getCallingPackage()</code>, so an app can only report its <b>own</b> game and capabilities. A launcher can describe a game for another package, but can never trigger actions.</p>
+
+<h2>Manifest</h2>
+<pre><code>&lt;!-- Required to call Homie (normal permission, granted on install) --&gt;
+&lt;uses-permission android:name="io.github.victorredondo.homie.permission.INTEGRATION" /&gt;
+
+&lt;!-- Android 11+: make Homie visible to your app --&gt;
+&lt;queries&gt;
+    &lt;provider android:authorities="io.github.victorredondo.homie.api" /&gt;
+&lt;/queries&gt;</code></pre>
+
+<h2>Emulator → Homie</h2>
+<p>Call <code>context.contentResolver.call(Uri.parse("content://io.github.victorredondo.homie.api"), method, null, extras)</code>. Every reply <code>Bundle</code> contains <code>ok</code> (Boolean) and <code>api_version</code> (Int, currently <code>1</code>).</p>
+<table>
+<tr><th>Method</th><th>Extras</th><th>Notes</th></tr>
+<tr><td><code>version</code></td><td>none</td><td>Check that Homie is present.</td></tr>
+<tr><td><code>gameStarted</code></td><td><code>title</code> (String, required, ≤150 chars)<br><code>system</code> (String, ≤40, e.g. <code>psx</code>, <code>gba</code>, <code>switch</code>)<br><code>rom_path</code> (String, <code>/storage/…</code> or <code>content://…</code>, ≤1024)<br><code>cover_uri</code> (String, <code>content://</code> only)<br><code>game_id</code> (String, ≤80, your database id)</td><td>Call when a game is running.</td></tr>
+<tr><td><code>gameStopped</code></td><td>none</td><td>Call when the game is closed.</td></tr>
+<tr><td><code>stateResult</code></td><td><code>request_id</code> (String, from the command)<br><code>action</code> (<code>save_state</code> or <code>load_state</code>)<br><code>slot</code> (Int)<br><code>ok</code> (Boolean)<br><code>message</code> (String, optional, ≤120)</td><td>Reply after a save or load, so Homie can tell the player whether it worked.</td></tr>
+<tr><td><code>saveSlots</code></td><td><code>slots</code> (ArrayList&lt;Bundle&gt;, up to 10), each with <code>slot</code> (Int, 0–9), <code>timestamp</code> (Long, epoch ms), <code>thumbnail_uri</code> (String, <code>content://</code>, optional), <code>label</code> (String, optional, ≤60)</td><td>Which slots have a save, when, and a preview. Send it after <code>gameStarted</code>, after every save and when Homie asks with <code>QUERY_SLOTS</code>.</td></tr>
+<tr><td><code>capabilities</code></td><td><code>capabilities</code> (ArrayList&lt;String&gt;)</td><td>Any of <code>pause</code>, <code>save_state</code>, <code>load_state</code>, <code>slots</code>, <code>slot_info</code>, <code>exit</code>, <code>settings</code>. Call once at startup. Homie only shows menu entries you announce.</td></tr>
+</table>
+<h3>Save states</h3>
+<p>Announce <code>save_state</code> and <code>load_state</code> (plus <code>slots</code> if you have several, and <code>slot_info</code> if you can describe them). Homie then shows quick save and load in its menu and sends you the command; your emulator does the actual saving, no key shortcuts or extra permissions involved. Reply with <code>stateResult</code> using the same <code>request_id</code>, and keep Homie up to date with <code>saveSlots</code> so the menu can show each slot's date and preview. Homie only accepts a result from the app whose game is running and for a command it actually sent in the last 30 seconds.</p>
+<p><b>Covers and slot previews:</b> grant Homie read access first with <code>context.grantUriPermission("io.github.victorredondo.homie", uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)</code>. Covers up to 8 MB, slot previews up to 2 MB, any format Android can decode.</p>
+
+<h2>Homie → Emulator commands</h2>
+<p>Register a receiver protected by Homie's <b>signature</b> permission <code>SEND_COMMANDS</code>. Only the genuine Homie app, signed with Homie's key, holds it, so no other app can pause or close your games.</p>
+<pre><code>&lt;receiver android:name=".HomieCommandReceiver" android:exported="true"
+    android:permission="io.github.victorredondo.homie.permission.SEND_COMMANDS"&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="io.github.victorredondo.homie.action.PAUSE" /&gt;
+        &lt;action android:name="io.github.victorredondo.homie.action.RESUME" /&gt;
+        &lt;action android:name="io.github.victorredondo.homie.action.SAVE_STATE" /&gt;
+        &lt;action android:name="io.github.victorredondo.homie.action.LOAD_STATE" /&gt;
+        &lt;action android:name="io.github.victorredondo.homie.action.QUERY_SLOTS" /&gt;
+        &lt;action android:name="io.github.victorredondo.homie.action.EXIT" /&gt;
+        &lt;action android:name="io.github.victorredondo.homie.action.OPEN_SETTINGS" /&gt;
+    &lt;/intent-filter&gt;
+&lt;/receiver&gt;</code></pre>
+<p>Every intent carries <code>api_version</code> (Int). Homie only sends actions you announced in <code>capabilities</code>.</p>
+<table>
+<tr><th>Action (<code>io.github.victorredondo.homie.action.</code>…)</th><th>Extras</th><th>Expected behaviour</th></tr>
+<tr><td><code>PAUSE</code></td><td>none</td><td>Pause emulation (Homie's menu is opening).</td></tr>
+<tr><td><code>RESUME</code></td><td>none</td><td>Resume immediately, without showing your own pause UI.</td></tr>
+<tr><td><code>SAVE_STATE</code></td><td><code>slot</code> (Int, 0–9), <code>request_id</code> (String)</td><td>Save state to the slot, then reply with <code>stateResult</code>.</td></tr>
+<tr><td><code>LOAD_STATE</code></td><td><code>slot</code> (Int, 0–9), <code>request_id</code> (String)</td><td>Load state from the slot, then reply with <code>stateResult</code>.</td></tr>
+<tr><td><code>QUERY_SLOTS</code></td><td>none</td><td>Only if you announced <code>slot_info</code>: reply with <code>saveSlots</code>.</td></tr>
+<tr><td><code>EXIT</code></td><td>none</td><td>Save what's needed and close the game cleanly.</td></tr>
+<tr><td><code>OPEN_SETTINGS</code></td><td>none</td><td>Open your in-game menu or settings.</td></tr>
+</table>
+
+<h2>Launcher → Homie</h2>
+<p>Call <code>gameLaunching</code> right before you start the emulator, so Homie's menu shows your name, system and artwork. The information is used for 2 minutes, or until the emulator reports its own game.</p>
+<table>
+<tr><th>Method</th><th>Extras</th></tr>
+<tr><td><code>gameLaunching</code></td><td><code>target_package</code> (required: the emulator's package), plus the same <code>title</code>, <code>system</code>, <code>rom_path</code>, <code>cover_uri</code>, <code>game_id</code> as above.</td></tr>
+</table>
+<p>When the user closes that game from Homie, your launcher receives the explicit broadcast <code>io.github.victorredondo.homie.action.GAME_CLOSED</code> with <code>target_package</code>. Protect that receiver with <code>android:permission="io.github.victorredondo.homie.permission.SEND_COMMANDS"</code> too.</p>
+
+<h2>Play time and screenshots</h2>
+<p>Homie measures how long each game is played and keeps the screenshots taken during it. Launchers and emulators can share theirs with Homie, and get Homie's back, so play history stays in one piece whichever app you use. Announce <code>play_stats</code> in <code>capabilities</code> if you support it.</p>
+<h3>Homie → your launcher, automatically</h3>
+<p>When a game you started with <code>gameLaunching</code> ends (the user closes it from Homie, or the emulator calls <code>gameStopped</code>), Homie sends your launcher the explicit broadcast <code>io.github.victorredondo.homie.action.SESSION_ENDED</code> (protect the receiver with <code>SEND_COMMANDS</code>):</p>
+<table>
+<tr><th>Extra</th><th>Meaning</th></tr>
+<tr><td><code>target_package</code>, <code>title</code>, <code>system</code>, <code>game_id</code>, <code>rom_path</code></td><td>The game, as you described it.</td></tr>
+<tr><td><code>start</code>, <code>end</code></td><td>Long, epoch ms: the session Homie measured.</td></tr>
+<tr><td><code>screenshots</code></td><td>ArrayList&lt;Uri&gt;, up to 20 <code>content://</code> screenshots from that session, readable by your app only, through the broadcast itself (temporary): copy what you want to keep.</td></tr>
+</table>
+<h3>Your app → Homie</h3>
+<table>
+<tr><th>Method</th><th>Extras</th><th>Notes</th></tr>
+<tr><td><code>playStats</code></td><td><code>title</code>, <code>system</code>, <code>game_id</code>, <code>total_ms</code> (Long), <code>play_count</code> (Int), <code>last_played</code> (Long, epoch ms)</td><td>Matched by <code>title</code>. Accepted only if you announced <code>play_stats</code> or you reported that same game. Homie shows them when your total is higher than its own. Kept in memory only.</td></tr>
+<tr><td><code>screenshot</code></td><td><code>uri</code> (<code>content://</code> image, ≤8 MB, with read grant), <code>time</code> (Long), <code>title</code> (required)</td><td>Added to that game's gallery in Homie (up to 50 per game, in memory only). Keep the read grant alive while you want it shown.</td></tr>
+</table>
+<h3>Reading Homie's history (needs the user's OK)</h3>
+<p>Play history is personal, so sharing it is <b>off by default</b>. Call <code>requestAccess</code>: Homie shows the user a notification, and tapping it opens Homie's Integrations screen, where they can allow your app. Homie notifies at most once a day per app, and turning the switch off also withdraws any read access already given. Homie never grants it on its own, and the user can revoke it at any time.</p>
+<table>
+<tr><th>Method</th><th>Extras</th><th>Returns</th></tr>
+<tr><td><code>requestAccess</code></td><td>none</td><td><code>ok</code> = already allowed; otherwise the user is asked.</td></tr>
+<tr><td><code>getPlayStats</code></td><td><code>title</code></td><td><code>total_ms</code>, <code>play_count</code>, <code>last_played</code>, <code>sessions</code> (up to 100 start/end pairs)</td></tr>
+<tr><td><code>getScreenshots</code></td><td><code>title</code></td><td><code>screenshots</code>: ArrayList&lt;String&gt; with up to 50 <code>content://</code> URIs, readable by your app for 10 minutes</td></tr>
+</table>
+<p>Without permission these calls return <code>ok = false</code>. Only games are ever shared, never the other apps you use, and Homie logs which app read the data.</p>
+<div class="note">Homie can also read play data that launchers already keep in their own files, like ES-DE's <code>gamelist.xml</code> (last played, play count and, since ES-DE 3.4, play time), if you point it to that folder. Launchers that keep their data private, like Cocoon, can share it through this API.</div>
+
+<h2>Minimal Kotlin example</h2>
+<pre><code>object Homie {
+    private val URI = Uri.parse("content://io.github.victorredondo.homie.api")
+    private fun call(ctx: Context, method: String, extras: Bundle? = null) =
+        runCatching { ctx.contentResolver.call(URI, method, null, extras) }.getOrNull()
+
+    fun announce(ctx: Context) = call(ctx, "capabilities", Bundle().apply {
+        putStringArrayList("capabilities", arrayListOf("pause", "save_state", "load_state", "exit"))
+    })
+    fun started(ctx: Context, title: String, system: String, rom: String?) = call(ctx, "gameStarted", Bundle().apply {
+        putString("title", title); putString("system", system); putString("rom_path", rom)
+    })
+    fun stopped(ctx: Context) = call(ctx, "gameStopped")
+    fun stateResult(ctx: Context, requestId: String?, action: String, slot: Int, ok: Boolean) =
+        call(ctx, "stateResult", Bundle().apply {
+            putString("request_id", requestId); putString("action", action)
+            putInt("slot", slot); putBoolean("ok", ok)
+        })
+}
+
+class HomieCommandReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val slot = intent.getIntExtra("slot", 0)
+        when (intent.action) {
+            "io.github.victorredondo.homie.action.PAUSE"      -> Emulation.pause()
+            "io.github.victorredondo.homie.action.RESUME"     -> Emulation.resume()
+            "io.github.victorredondo.homie.action.SAVE_STATE" -> {
+                val ok = Emulation.saveState(slot)
+                Homie.stateResult(context, intent.getStringExtra("request_id"), "save_state", slot, ok)
+            }
+            "io.github.victorredondo.homie.action.LOAD_STATE" -> {
+                val ok = Emulation.loadState(slot)
+                Homie.stateResult(context, intent.getStringExtra("request_id"), "load_state", slot, ok)
+            }
+            "io.github.victorredondo.homie.action.EXIT"       -> Emulation.exitGame()
+            "io.github.victorredondo.homie.action.OPEN_SETTINGS" -> openInGameMenu(context)
+        }
+    }
+}</code></pre>
+<p>Keep <code>onReceive</code> short and post longer work to your emulation thread. A small optional Kotlin helper library (<code>homie-api</code>) is planned; the example above is all it will wrap.</p>
+
+<h2>How Homie treats your data</h2>
+<ul>
+<li>Homie never runs shell commands with data from this API.</li>
+<li>Every string is length-checked and stripped of control characters; paths must be in shared storage or <code>content://</code>; covers are read only through <code>content://</code>, up to 8 MB.</li>
+<li>Save results are only accepted from the running game's app and for a command Homie sent; slot lists are capped at 10 entries, out-of-range or duplicate slots are ignored, and nothing is written to disk.</li>
+<li>Image URIs that point to Homie's own files are rejected.</li>
+<li>On Android 14+ Homie sends its broadcasts with its identity shared, so your receiver can double-check the sender with <code>getSentFromPackage()</code> == <code>"io.github.victorredondo.homie"</code>.</li>
+<li>Play history and screenshots are only shared with apps the user has allowed, or with the launcher that started that game; data apps send Homie is kept in memory, not on disk.</li>
+<li>Caller identity comes from Android (<code>getCallingPackage()</code>), not from the data you send.</li>
+<li>Commands are explicit broadcasts to one package, protected by a signature permission only Homie holds.</li>
+<li>Nothing received through the API is stored on disk or sent off the device, except a cover the user explicitly pins.</li>
+</ul>
+<p>Questions or want to integrate? Talk to us on the <a data-link="discord" href="#">Discord</a>.</p>
+</main>
+<footer><div class="wrap">
+<p>Homie is a free app by Víctor Redondo. It was built with the help of Claude, an AI assistant by Anthropic: every change is reviewed and tested on real handhelds before it ships.</p>
+<p><a data-link="github" href="#">GitHub</a> · <a data-link="discord" href="#">Discord</a> · <a data-link="kofi" href="#">Ko-fi</a> · <a href="security.html">Security</a> · <a href="index.html#contact">Contact</a> · <a href="legal.html">Legal</a></p>
+</div></footer>
+<script src="assets/links.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seguridad · Homie</title>
+<meta name="description" content="Homie: el menú Home unificado para consolas portátiles Android. Un menú de pausa tipo consola para todos los emuladores.">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><nav>
+<a class="brand" href="index.html"><img src="../assets/mark.png" alt="">Homie</a>
+<a href="setup.html">Guía</a>
+<a href="developers.html">Desarrolladores</a>
+<a href="security.html" aria-current="page">Seguridad</a>
+<span class="langs"><a href="../security.html" hreflang="en" lang="en">EN</a><a href="security.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+</nav></div></header>
+<main class="wrap doc">
+<h1>Seguridad y privacidad</h1>
+<p>Homie necesita permisos potentes para hacer su trabajo: tiene que ver la pulsación de un botón antes que el launcher y, si quieres, puede cerrar apps. Sabemos que eso puede dar miedo, así que aquí explicamos exactamente qué hace Homie con cada permiso y cómo está protegido. En resumen: <b>sin cuenta, sin anuncios, sin analíticas; nada sale de tu dispositivo salvo las búsquedas de imágenes e información de juegos que actives.</b></p>
+
+<h2>El servicio de accesibilidad</h2>
+<p>Un servicio de accesibilidad es la única forma, sin root, de que una app vea el botón Home antes que Android. Homie lo usa exactamente para tres cosas:</p>
+<ul>
+<li><b>Botones:</b> mira las pulsaciones y solo actúa con el botón que has elegido (Home, Atrás o Guía). Todo lo demás pasa sin tocarse. Las teclas que escriben texto nunca se guardan, ni siquiera en el registro de diagnóstico.</li>
+<li><b>Qué app tienes delante:</b> lee el nombre del paquete y el título de la ventana de la app en primer plano, para saber si hay un juego abierto y en qué pantalla.</li>
+<li><b>Captura del menú:</b> al abrir el menú, captura la pantalla del juego para mostrarla detrás del menú y guardarla si pulsas Captura.</li>
+</ul>
+<p>Homie no lee el texto de tu pantalla, no hace gestos por ti y no mira las notificaciones ni el contenido de otras apps. Tampoco pide capacidades de accesibilidad que no usa.</p>
+<p>Una excepción documentada: en algunos emuladores de Switch y PC que muestran "toca para continuar" tras una pausa (Eden, Banana, Peanuts, Asterwake, GameNative), Homie toca una vez el centro de la pantalla del juego al volver. Solo ocurre con el modo avanzado activado y solo en esas apps.</p>
+
+<h2>Modo avanzado (opcional)</h2>
+<p>Algunas acciones, como cerrar un juego limpiamente o enviar el atajo de guardado, necesitan más de lo que puede hacer una app normal. El modo avanzado está <b>desactivado por defecto</b> y necesita tu permiso expreso. Según tu dispositivo usa:</p>
+<table>
+<tr><th>Método</th><th>Dónde</th><th>Qué es</th></tr>
+<tr><td>Servicio del sistema de AYN</td><td>Dispositivos AYN (p. ej., Thor)</td><td>Un servicio integrado en el firmware de AYN, el mismo que usan otros launchers de AYN para cerrar juegos. Homie solo lo usa después de que actives un interruptor propio. Ese permiso nunca se exporta ni se restaura de una copia.</td></tr>
+<tr><td>Shizuku</td><td>Cualquier dispositivo</td><td>Una app de código abierto muy usada que da acceso de nivel ADB. Tú la instalas, la inicias y apruebas a Homie.</td></tr>
+<tr><td>Root</td><td>Dispositivos rooteados</td><td>Solo si lo activas; tu gestor de root te pide aprobarlo.</td></tr>
+</table>
+<p>Con cualquiera de ellos, Homie ejecuta <b>solo una lista corta y fija de órdenes</b>: cerrar el emulador que tienes delante, enviarle un atajo de teclado, tocar el centro de la pantalla (ver arriba) y leer archivos de emuladores en el almacenamiento compartido. Cada valor que entra en una orden (paquetes, teclas, rutas) se valida antes: los paquetes deben ser válidos, las teclas solo pueden tener letras, números y guiones bajos, y las rutas van entre comillas y limitadas a <code>/storage</code> o <code>/sdcard</code>. La salida de las órdenes nunca se guarda. Nada que venga de otras apps, archivos o internet puede convertirse en una orden.</p>
+<p>Nuestro objetivo es que Shizuku y root dejen de ser necesarios: cada vez que encontramos una forma segura de hacer algo sin ellos (por ejemplo, con la <a href="developers.html">API de Homie</a>), quitamos ese requisito.</p>
+
+<h2>Tus datos y claves</h2>
+<ul>
+<li><b>Claves de API y contraseñas</b> (RetroAchievements, SteamGridDB, ScreenScraper) se cifran con AES-256-GCM usando una clave del Android Keystore de tu dispositivo. Esa clave nunca sale de él.</li>
+<li><b>Sin copia en la nube:</b> Homie no usa la copia de seguridad en la nube de Android, y los secretos no se copian al pasar a un móvil nuevo. Exportar los ajustes nunca incluye claves ni contraseñas.</li>
+<li><b>Historial de apps:</b> Homie solo recuerda a qué emuladores y juegos has jugado (para asociar capturas a juegos), nunca las demás apps que usas.</li>
+<li><b>Registro de diagnóstico:</b> se queda en tu dispositivo hasta que decides compartirlo. Nunca contiene claves, contraseñas ni texto escrito. Sí contiene nombres de paquetes, rutas de ROM y el modelo de tu dispositivo, así que revísalo antes de publicarlo.</li>
+</ul>
+
+<h2>Red</h2>
+<p>Homie no tiene servidores ni envía analíticas. Solo se conecta, por HTTPS, a los servicios que usas para información de juegos y carátulas:</p>
+<ul>
+<li>Miniaturas de libretro (<code>thumbnails.libretro.com</code>, y GitHub para el índice de miniaturas)</li>
+<li>RetroAchievements, si añades tu cuenta</li>
+<li>ScreenScraper, si añades tu cuenta</li>
+<li>SteamGridDB, si añades tu clave</li>
+<li>LaunchBox Games Database, para datos de juegos</li>
+</ul>
+<p>El tráfico sin cifrar está bloqueado, con una excepción: <code>127.0.0.1</code>, para que Homie hable con RetroArch y PPSSPP en el mismo dispositivo. Las descargas tienen límite de tamaño, y los enlaces de imágenes que dan los servicios en línea se comprueban antes de descargarlos.</p>
+
+<h2>Otras apps que hablan con Homie</h2>
+<p>Emuladores y launchers pueden integrarse con la <a href="developers.html">API de Homie</a>. Está diseñada para que no se pueda abusar de ella:</p>
+<ul>
+<li>Android le dice a Homie quién llama; una app solo puede informar de su propio juego.</li>
+<li>Todo lo que llega se limita de tamaño, se limpia y nunca se usa en una orden.</li>
+<li>Las órdenes de pausa, guardado y salida solo van al emulador concreto, protegidas por un permiso que solo tiene la app auténtica de Homie.</li>
+<li>Tu tiempo de juego y tus capturas solo se comparten con las apps que permitas en los ajustes de Homie (desactivado por defecto), y con el launcher que abrió ese juego, que ya sabe que lo has jugado.</li>
+<li>Ninguna otra parte interna de la app (menú, configuración, compartir archivos, servicios) es accesible para otras apps.</li>
+</ul>
+
+<h2>Cómo se hace Homie</h2>
+<ul>
+<li>Cada versión se compila automáticamente con GitHub Actions a partir del código del proyecto y se firma siempre con la misma clave, así Android solo instala actualizaciones que vienen de verdad de Homie.</li>
+<li>Homie lo desarrolla Víctor Redondo con ayuda de Claude, un asistente de IA de Anthropic. Todo lo que entra en Homie se revisa en busca de problemas de seguridad antes de publicarse.</li>
+<li>Homie no pide ningún permiso que no use. El "acceso a todos los archivos" es opcional y solo sirve para leer archivos de emuladores, como las listas de RetroArch y las vistas previas de los estados.</li>
+</ul>
+
+<h2>Avisar de un problema</h2>
+<p>Si encuentras un fallo de seguridad, no lo publiques. Escribe a <a href="mailto:homie.app@icloud.com">homie.app@icloud.com</a> o envía un mensaje privado al desarrollador en el <a data-link="discord" href="#">Discord</a> con los pasos para reproducirlo. Te responderemos y, si quieres, te daremos el crédito.</p>
+</main>
+<footer><div class="wrap">
+<p>Homie es una app gratuita de Víctor Redondo. Se ha hecho con ayuda de Claude, un asistente de IA de Anthropic: cada cambio se revisa y se prueba en portátiles reales antes de publicarse.</p>
+<p><a data-link="github" href="#">GitHub</a> · <a data-link="discord" href="#">Discord</a> · <a data-link="kofi" href="#">Ko-fi</a> · <a href="security.html">Seguridad</a> · <a href="index.html#contact">Contacto</a> · <a href="legal.html">Legal</a></p>
+</div></footer>
+<script src="../assets/links.js"></script>
+</body>
+</html>

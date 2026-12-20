@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guía de configuración · Homie</title>
+<meta name="description" content="Homie: el menú Home unificado para consolas portátiles Android. Un menú de pausa tipo consola para todos los emuladores.">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><nav>
+<a class="brand" href="index.html"><img src="../assets/mark.png" alt="">Homie</a>
+<a href="setup.html" aria-current="page">Guía</a>
+<a href="developers.html">Desarrolladores</a>
+<a href="security.html">Seguridad</a>
+<span class="langs"><a href="../setup.html" hreflang="en" lang="en">EN</a><a href="setup.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+</nav></div></header>
+<main class="wrap doc">
+<h1>Guía de configuración</h1>
+<p>Homie necesita Android 11 o superior y un dispositivo con botones físicos. Ninguna app puede capturar la navegación por gestos, así que usa el botón Home de tu portátil o de tu mando.</p>
+
+<h2>1. Instalar</h2>
+<p>Algunas betas son públicas y gratuitas. Quienes apoyan cada mes en <a data-link="kofi" href="#">Ko-fi</a> reciben además todas las versiones intermedias en un canal privado del <a data-link="discord" href="#">Discord</a>.</p>
+<h3>Con Obtainium (recomendado, próximamente)</h3>
+<ol>
+<li>Instala <a href="https://obtainium.imranr.dev/" rel="noopener">Obtainium</a>.</li>
+<li>Toca <a data-link="obtainium" href="#">Añadir Homie a Obtainium</a> en tu dispositivo, o en Obtainium elige <b>Add app</b> y pega <code>https://github.com/VictorRedondo/Homie</code>.</li>
+<li>Activa <b>Include prereleases</b>: las betas de Homie se publican como prereleases.</li>
+<li>Instala. Obtainium te avisará cuando haya una versión nueva.</li>
+</ol>
+<h3>A mano</h3>
+<p>Descarga el último <code>Homie-x.y.z.apk</code> público desde <a data-link="releases" href="#">Releases</a> y ábrelo. Permite a tu navegador o gestor de archivos instalar apps cuando Android lo pida.</p>
+<div class="note warn"><b>Play Protect.</b> En algunos países Google Play Protect bloquea las apps instaladas fuera de la tienda que usan un servicio de accesibilidad. Si no te deja instalar Homie, pausa "Analizar apps con Play Protect" en Play Store mientras instalas y vuelve a activarlo después.</div>
+
+<h2>2. El asistente</h2>
+<p>La primera vez que abres Homie, un asistente corto te pide cada permiso y te explica para qué es. Puedes volver a cualquier paso más tarde desde Ajustes.</p>
+<table>
+<tr><th>Paso</th><th>Para qué sirve</th><th>¿Obligatorio?</th></tr>
+<tr><td>Servicio de accesibilidad</td><td>Permite a Homie ver el botón que has elegido y qué app tienes delante. Así abre el menú en lugar del launcher.</td><td>Sí</td></tr>
+<tr><td>Carpeta de Homie</td><td>Una carpeta que eliges para carátulas, capturas y registros, fácil de encontrar y de copiar.</td><td>Recomendado</td></tr>
+<tr><td>Capturas</td><td>Guarda las capturas del menú en <code>Pictures/Homie</code>.</td><td>Opcional</td></tr>
+<tr><td>Acceso a archivos</td><td>Lee archivos de los emuladores (por ejemplo, listas, miniaturas y vistas previas de estados de RetroArch) para saber a qué juegas.</td><td>Opcional</td></tr>
+<tr><td>Batería</td><td>Evita que Android cierre Homie en segundo plano.</td><td>Recomendado</td></tr>
+<tr><td>Modo avanzado</td><td>En dispositivos AYN: el servicio del sistema, si das tu permiso. En el resto: Shizuku o root. Permite cerrar juegos y guardar/cargar en más emuladores.</td><td>Opcional</td></tr>
+<tr><td>Notificación</td><td>Una notificación fija opcional que mantiene Homie activo en dispositivos agresivos con la batería.</td><td>Opcional</td></tr>
+</table>
+<div class="note"><b>Android 13 y superior:</b> si el interruptor de accesibilidad sale en gris ("ajuste restringido"), abre la información de la app de Homie en Android, toca el menú ⋮, elige <b>Permitir ajustes restringidos</b> y vuelve a intentarlo. El asistente también te enseña estos pasos.</div>
+
+<h2>3. Usar Homie</h2>
+<ul>
+<li><b>Una pulsación de Home</b> con un juego abierto muestra el menú de Homie y pausa el juego.</li>
+<li><b>Otra pulsación</b> con el menú abierto vuelve al juego.</li>
+<li><b>Dos pulsaciones rápidas</b> (o una larga, lo eliges en Ajustes) te llevan al launcher como siempre.</li>
+<li>Puedes cambiar el botón (Home, Atrás o el botón Guía del mando) en Ajustes.</li>
+<li>Homie detecta los emuladores solo. Usa las listas de permitidos y bloqueados en Ajustes para añadir un juego o app, o para dejar uno en paz.</li>
+</ul>
+
+<h2>4. Qué funciona en cada emulador</h2>
+<p>Homie siempre muestra el menú y pausa el juego cuando el emulador lo permite. Las demás acciones dependen de lo que cada emulador deja hacer a otras apps:</p>
+<table>
+<tr><th>Acción</th><th>Cómo</th></tr>
+<tr><td>Pausar / continuar</td><td>La mayoría de emuladores se pausan solos cuando el menú de Homie los tapa. RetroArch y PPSSPP reciben una orden directa.</td></tr>
+<tr><td>Guardado / carga rápida</td><td>RetroArch, con sus atajos de teclado (necesita el modo avanzado). Los emuladores que adopten la <a href="developers.html">API de Homie</a> pueden hacerlo directamente. Se oculta donde no puede funcionar.</td></tr>
+<tr><td>Cerrar juego</td><td>El modo avanzado (servicio de AYN, Shizuku o root) cierra el emulador limpiamente. Sin él, Homie le pide a Android que lo cierre, lo que funciona hasta Android 13.</td></tr>
+<tr><td>Ajustes del emulador</td><td>Abre la pantalla de ajustes del propio emulador cuando la tiene.</td></tr>
+</table>
+<p>Nuestro objetivo es que Shizuku y root dejen de ser necesarios: cada vez que encontramos una forma segura de hacer algo sin ellos (por ejemplo, con la <a href="developers.html">API de Homie</a>), quitamos ese requisito.</p>
+<p>Las notas de compatibilidad de cada emulador están en el <a data-link="discord" href="#">Discord</a>.</p>
+
+<h2>5. Información del juego y carátulas</h2>
+<p>Homie busca el nombre, el sistema y la carátula en este orden: emuladores que lo cuentan por la API, los datos de tu launcher (<code>gamelist.xml</code> de ES-DE, Cocoon y otros), el historial y las listas de RetroArch y, por último, fuentes en línea. Las fuentes en línea son opcionales y se configuran en Ajustes:</p>
+<ul>
+<li><b>Miniaturas de libretro</b>: gratis, sin cuenta.</li>
+<li><b>ScreenScraper</b>: entra con tu usuario de ScreenScraper para usar tu propia cuota.</li>
+<li><b>SteamGridDB</b>: pega tu propia clave de API.</li>
+<li><b>RetroAchievements</b>: tu usuario y tu clave de API web, para ver tu progreso en el menú.</li>
+</ul>
+<p>Toca la carátula en el menú para elegir otra; Homie recuerda tu elección.</p>
+
+<h2>6. Dispositivos de doble pantalla (AYN Thor)</h2>
+<p>Homie abre el menú en la pantalla donde está el juego y deja tranquila la otra. En la Thor distingue el botón central del botón Home del mando; en cuanto ve el Home del mando, usa solo ese.</p>
+
+<h2>7. Problemas frecuentes</h2>
+<ul>
+<li><b>El menú no se abre:</b> comprueba que el servicio de accesibilidad sigue activo (Android lo desactiva tras algunas actualizaciones) y que la optimización de batería está desactivada para Homie.</li>
+<li><b>Home va directo al launcher:</b> puede que la app esté en la lista de bloqueados o que no se reconozca como juego. Añádela a la lista de permitidos.</li>
+<li><b>Juego o carátula equivocados:</b> toca la carátula para elegir otra y comparte un registro de diagnóstico en Discord.</li>
+<li><b>Registro de diagnóstico:</b> Ajustes › Accesibilidad, batería, pruebas y registro › Compartir registro. Nunca incluye tus claves ni lo que escribes; sí incluye nombres de paquetes y rutas de ROM, así que revísalo antes de publicarlo.</li>
+</ul>
+</main>
+<footer><div class="wrap">
+<p>Homie es una app gratuita de Víctor Redondo. Se ha hecho con ayuda de Claude, un asistente de IA de Anthropic: cada cambio se revisa y se prueba en portátiles reales antes de publicarse.</p>
+<p><a data-link="github" href="#">GitHub</a> · <a data-link="discord" href="#">Discord</a> · <a data-link="kofi" href="#">Ko-fi</a> · <a href="security.html">Seguridad</a> · <a href="index.html#contact">Contacto</a> · <a href="legal.html">Legal</a></p>
+</div></footer>
+<script src="../assets/links.js"></script>
+</body>
+</html>

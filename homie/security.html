@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security · Homie</title>
+<meta name="description" content="Homie: the unified Home menu for Android handhelds. One console-style pause menu for every emulator.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><nav>
+<a class="brand" href="index.html"><img src="assets/mark.png" alt="">Homie</a>
+<a href="setup.html">Setup guide</a>
+<a href="developers.html">Developers</a>
+<a href="security.html" aria-current="page">Security</a>
+<span class="langs"><a href="security.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="es/security.html" hreflang="es" lang="es">ES</a></span>
+</nav></div></header>
+<main class="wrap doc">
+<h1>Security and privacy</h1>
+<p>Homie needs powerful permissions to do its job: it has to notice a button press before the launcher does, and it can optionally close apps. We know that can sound scary, so this page explains exactly what Homie does with each permission and how it's protected. In short: <b>no account, no ads, no analytics, nothing leaves your device except image and game-info lookups you turn on.</b></p>
+
+<h2>The accessibility service</h2>
+<p>An accessibility service is the only way, without root, for an app to see the Home button before Android acts on it. Homie uses it for exactly three things:</p>
+<ul>
+<li><b>Buttons:</b> it watches key presses and only acts on the button you chose (Home, Back or Guide). Everything else passes through untouched. Keys that type text are never recorded, not even in the diagnostic log.</li>
+<li><b>Which app is in front:</b> it reads the package name and window title of the foreground app, to know if a game is running and on which screen.</li>
+<li><b>Menu screenshot:</b> when you open the menu, it captures the game screen to show it behind the menu and to save it if you press Screenshot.</li>
+</ul>
+<p>Homie does not read the text on your screen, does not perform gestures for you, and does not watch notifications or other apps' content. Homie doesn't request accessibility capabilities it doesn't use.</p>
+<p>One documented exception: for a few Switch and PC emulators that show "tap to continue" after a pause (Eden, Banana, Peanuts, Asterwake, GameNative), Homie taps the centre of the game screen once when you resume. This only happens with advanced mode on and only for those apps.</p>
+
+<h2>Advanced mode (optional)</h2>
+<p>Some actions, like closing a game cleanly or sending a save-state shortcut, need more than a normal app can do. Advanced mode is <b>off by default</b> and needs your explicit consent. Depending on your device it uses:</p>
+<table>
+<tr><th>Method</th><th>Where</th><th>What it is</th></tr>
+<tr><td>AYN system service</td><td>AYN devices (e.g. Thor)</td><td>A service built into AYN's firmware, the same one other AYN launchers use to close games. Homie only uses it after you turn on a dedicated switch. That consent is never exported or restored from a backup.</td></tr>
+<tr><td>Shizuku</td><td>Any device</td><td>A popular open-source app that grants ADB-level access. You install it, start it and approve Homie yourself.</td></tr>
+<tr><td>Root</td><td>Rooted devices</td><td>Only if you turn it on; your root manager asks you to approve it.</td></tr>
+</table>
+<p>With any of these, Homie runs <b>only a short, fixed list of commands</b>: stop the emulator in front, send a key shortcut to it, tap the screen centre (see above), and read emulator files in shared storage. Every value that goes into a command (package names, key names, paths) is validated first: package names must be valid, keys can only be letters, numbers and underscores, paths are quoted and limited to <code>/storage</code> or <code>/sdcard</code>. Command output is never logged. Nothing coming from other apps, files or the internet can turn into a command.</p>
+<p>Our goal is to make Shizuku and root unnecessary: every time we find a safe way to do something without them (for example through the <a href="developers.html">Homie API</a>), we drop that requirement.</p>
+
+<h2>Your data and keys</h2>
+<ul>
+<li><b>API keys and passwords</b> (RetroAchievements, SteamGridDB, ScreenScraper) are encrypted with AES-256-GCM using a key from your device's Android Keystore. That key never leaves the device.</li>
+<li><b>No cloud backup:</b> Homie opts out of Android's cloud backup, and secrets are excluded when you move to a new phone. Settings export never includes keys or passwords.</li>
+<li><b>App history:</b> Homie only remembers which emulators and games you played (to match screenshots to games), never the other apps you use.</li>
+<li><b>Diagnostic log:</b> stays on your device until you choose to share it. It never contains keys, passwords or typed text. It does contain package names, ROM paths and your device model, so review it before posting it publicly.</li>
+</ul>
+
+<h2>Network</h2>
+<p>Homie has no servers and sends no analytics. It only connects, over HTTPS, to the services you use for game info and covers:</p>
+<ul>
+<li>libretro thumbnails (<code>thumbnails.libretro.com</code>, plus GitHub for the thumbnail index)</li>
+<li>RetroAchievements, if you add your account</li>
+<li>ScreenScraper, if you add your account</li>
+<li>SteamGridDB, if you add your key</li>
+<li>LaunchBox Games Database, for game metadata</li>
+</ul>
+<p>Unencrypted traffic is blocked, with one exception: <code>127.0.0.1</code>, so Homie can talk to RetroArch and PPSSPP running on the same device. Downloads have size limits, and image links coming from online services are checked before they're fetched.</p>
+
+<h2>Other apps talking to Homie</h2>
+<p>Emulators and launchers can integrate through the <a href="developers.html">Homie API</a>. It's designed so it can't be abused:</p>
+<ul>
+<li>Android tells Homie who's calling; an app can only report its own game.</li>
+<li>Everything received is size-limited, cleaned and never used in a command.</li>
+<li>Pause, save and exit commands go only to the specific emulator, protected by a permission that only the genuine Homie app holds.</li>
+<li>Your play time and screenshots are only shared with apps you allow in Homie's settings (off by default), plus the launcher that started that game, which already knows you played it.</li>
+<li>All other internal parts of the app (menu, setup, file sharing, services) are not accessible to other apps.</li>
+</ul>
+
+<h2>How Homie is built</h2>
+<ul>
+<li>Every build is made automatically by GitHub Actions from the project's source code and signed with the same key every time, so Android only installs updates that really come from Homie.</li>
+<li>Homie is developed by Víctor Redondo with the help of Claude, an AI assistant by Anthropic. Everything that goes into Homie is reviewed for security before it is released.</li>
+<li>Homie asks for no permission it doesn't use. "All files access" is optional and only used to read emulator files such as RetroArch playlists and save-state previews.</li>
+</ul>
+
+<h2>Reporting a problem</h2>
+<p>If you find a security issue, please don't post it publicly. Email <a href="mailto:homie.app@icloud.com">homie.app@icloud.com</a> or send a private message to the developer on the <a data-link="discord" href="#">Discord</a> with the steps to reproduce it. We'll answer and credit you if you want.</p>
+</main>
+<footer><div class="wrap">
+<p>Homie is a free app by Víctor Redondo. It was built with the help of Claude, an AI assistant by Anthropic: every change is reviewed and tested on real handhelds before it ships.</p>
+<p><a data-link="github" href="#">GitHub</a> · <a data-link="discord" href="#">Discord</a> · <a data-link="kofi" href="#">Ko-fi</a> · <a href="security.html">Security</a> · <a href="index.html#contact">Contact</a> · <a href="legal.html">Legal</a></p>
+</div></footer>
+<script src="assets/links.js"></script>
+</body>
+</html>

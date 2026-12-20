@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Setup guide · Homie</title>
+<meta name="description" content="Homie: the unified Home menu for Android handhelds. One console-style pause menu for every emulator.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><nav>
+<a class="brand" href="index.html"><img src="assets/mark.png" alt="">Homie</a>
+<a href="setup.html" aria-current="page">Setup guide</a>
+<a href="developers.html">Developers</a>
+<a href="security.html">Security</a>
+<span class="langs"><a href="setup.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="es/setup.html" hreflang="es" lang="es">ES</a></span>
+</nav></div></header>
+<main class="wrap doc">
+<h1>Setup guide</h1>
+<p>Homie needs Android 11 or newer and a device with physical buttons. Gesture navigation can't be captured by any app, so use the Home button of your handheld or controller.</p>
+
+<h2>1. Install</h2>
+<p>Selected beta versions are public and free. Monthly <a data-link="kofi" href="#">Ko-fi</a> supporters also get every build in between, through a private channel on the <a data-link="discord" href="#">Discord</a>.</p>
+<h3>With Obtainium (recommended, coming soon)</h3>
+<ol>
+<li>Install <a href="https://obtainium.imranr.dev/" rel="noopener">Obtainium</a>.</li>
+<li>Tap <a data-link="obtainium" href="#">Add Homie to Obtainium</a> on your device, or in Obtainium choose <b>Add app</b> and paste <code>https://github.com/VictorRedondo/Homie</code>.</li>
+<li>Turn on <b>Include prereleases</b>: Homie betas are published as prereleases.</li>
+<li>Install. Obtainium will tell you when there's a new version.</li>
+</ol>
+<h3>Manually</h3>
+<p>Download the latest public <code>Homie-x.y.z.apk</code> from <a data-link="releases" href="#">Releases</a> and open it. Allow your browser or file manager to install apps when Android asks.</p>
+<div class="note warn"><b>Play Protect.</b> In some countries Google Play Protect blocks sideloaded apps that use an accessibility service. If it refuses to install Homie, pause "Scan apps with Play Protect" in the Play Store while you install, then turn it back on.</div>
+
+<h2>2. The setup wizard</h2>
+<p>The first time you open Homie a short wizard asks for each permission and explains why. You can come back to any step later from Settings.</p>
+<table>
+<tr><th>Step</th><th>What it's for</th><th>Required?</th></tr>
+<tr><td>Accessibility service</td><td>Lets Homie see the button you picked and which app is in front. This is how it opens the menu instead of the launcher.</td><td>Yes</td></tr>
+<tr><td>Homie folder</td><td>A folder you choose for covers, screenshots and logs, so they're easy to find and back up.</td><td>Recommended</td></tr>
+<tr><td>Screenshots</td><td>Saves menu screenshots to <code>Pictures/Homie</code>.</td><td>Optional</td></tr>
+<tr><td>File access</td><td>Reads emulator files (for example RetroArch playlists, thumbnails and save-state previews) to know what you're playing.</td><td>Optional</td></tr>
+<tr><td>Battery</td><td>Stops Android from closing Homie in the background.</td><td>Recommended</td></tr>
+<tr><td>Advanced mode</td><td>On AYN devices: the system service, after you agree. Elsewhere: Shizuku or root. Unlocks closing games and save/load in more emulators.</td><td>Optional</td></tr>
+<tr><td>Notification</td><td>An optional persistent notification that keeps Homie alive on aggressive devices.</td><td>Optional</td></tr>
+</table>
+<div class="note"><b>Android 13 and newer:</b> if the accessibility switch is greyed out ("restricted setting"), open Android's App info for Homie, tap the ⋮ menu, choose <b>Allow restricted settings</b>, and try again. The wizard shows these steps too.</div>
+
+<h2>3. Using Homie</h2>
+<ul>
+<li><b>One press of Home</b> while a game runs opens the Homie menu and pauses the game.</li>
+<li><b>Another press</b> while the menu is open resumes the game.</li>
+<li><b>Two quick presses</b> (or a long press, you choose in Settings) go to your launcher as usual.</li>
+<li>You can change the trigger button (Home, Back or the controller's Guide button) in Settings.</li>
+<li>Homie detects emulators automatically. Use the allow and deny lists in Settings to add a game or app, or to leave one alone.</li>
+</ul>
+
+<h2>4. What works in each emulator</h2>
+<p>Homie always shows the menu and pauses the game when the emulator supports it. Other actions depend on what each emulator lets other apps do:</p>
+<table>
+<tr><th>Action</th><th>How</th></tr>
+<tr><td>Pause / resume</td><td>Most emulators pause on their own when Homie's menu covers them. RetroArch and PPSSPP get a direct command.</td></tr>
+<tr><td>Quick save / load</td><td>RetroArch, using its keyboard shortcuts (needs advanced mode). Emulators that adopt the <a href="developers.html">Homie API</a> can support it natively. Hidden by default where it can't work.</td></tr>
+<tr><td>Close game</td><td>Advanced mode (AYN service, Shizuku or root) closes the emulator cleanly. Without it, Homie asks Android to close it, which works up to Android 13.</td></tr>
+<tr><td>Emulator settings</td><td>Opens the emulator's own settings screen when it has one.</td></tr>
+</table>
+<p>Our goal is to make Shizuku and root unnecessary: every time we find a safe way to do something without them (for example through the <a href="developers.html">Homie API</a>), we drop that requirement.</p>
+<p>Compatibility notes for each emulator are collected on the <a data-link="discord" href="#">Discord</a>.</p>
+
+<h2>5. Game info and covers</h2>
+<p>Homie looks for the game name, system and cover in this order: emulators that report it through the API, your launcher's data (ES-DE <code>gamelist.xml</code>, Cocoon and others), RetroArch history and playlists, then online sources. Online sources are optional and set up in Settings:</p>
+<ul>
+<li><b>libretro thumbnails</b>: free, no account.</li>
+<li><b>ScreenScraper</b>: sign in with your ScreenScraper user to use your own quota.</li>
+<li><b>SteamGridDB</b>: paste your own API key.</li>
+<li><b>RetroAchievements</b>: your user and web API key, to show progress in the menu.</li>
+</ul>
+<p>Tap the cover in the menu to pick a different one; your choice is remembered.</p>
+
+<h2>6. Dual-screen devices (AYN Thor)</h2>
+<p>Homie opens the menu on the screen where the game is running and leaves the second screen alone. On the Thor, the centre button and the controller's Home button are told apart; once Homie sees the controller's Home it uses only that one.</p>
+
+<h2>7. Troubleshooting</h2>
+<ul>
+<li><b>The menu doesn't open:</b> check that the accessibility service is still on (Android turns it off after some updates) and that battery optimisation is off for Homie.</li>
+<li><b>Home goes straight to the launcher:</b> the app in front may be on the deny list, or not recognised as a game. Add it to the allow list.</li>
+<li><b>Wrong game or cover:</b> tap the cover to choose another one, and share a diagnostic log on Discord.</li>
+<li><b>Diagnostic log:</b> Settings › Accessibility, battery, tests and log › Share log. It never includes your keys or what you type; it does include package names and ROM paths, so check it before posting it publicly.</li>
+</ul>
+</main>
+<footer><div class="wrap">
+<p>Homie is a free app by Víctor Redondo. It was built with the help of Claude, an AI assistant by Anthropic: every change is reviewed and tested on real handhelds before it ships.</p>
+<p><a data-link="github" href="#">GitHub</a> · <a data-link="discord" href="#">Discord</a> · <a data-link="kofi" href="#">Ko-fi</a> · <a href="security.html">Security</a> · <a href="index.html#contact">Contact</a> · <a href="legal.html">Legal</a></p>
+</div></footer>
+<script src="assets/links.js"></script>
+</body>
+</html>
