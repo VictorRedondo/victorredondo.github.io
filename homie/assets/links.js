@@ -1,10 +1,9 @@
 // Public links, in one place. Leave a value empty to hide every button or link that uses it.
-// Live at vredondo.com/homie. GitHub links stay empty while the repo is private (they would 404):
-// fill github/releases/obtainium when the repo or a public releases repo goes live.
+// Live at vredondo.com/homie. Public releases live in the public repo VictorRedondo/homie-app.
 const HOMIE_LINKS = {
-  github:   "",
-  releases: "",
-  obtainium:"",
+  github:   "https://github.com/VictorRedondo/homie-app",
+  releases: "https://github.com/VictorRedondo/homie-app/releases/latest",
+  obtainium:"https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/VictorRedondo/homie-app",
   discord:  "https://discord.gg/AAzMeAFvfw",
   kofi:     "https://ko-fi.com/vdevaporeta",
   email:    "mailto:homie.app@icloud.com"
