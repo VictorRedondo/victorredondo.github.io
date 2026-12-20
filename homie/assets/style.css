@@ -113,3 +113,25 @@ nav .brand img{object-fit:contain}
 @media (prefers-color-scheme:light){:root{--dots:rgba(15,23,42,.14)}}
 @keyframes homie-dots{from{background-position:0 0}to{background-position:26px 26px}}
 @media (prefers-reduced-motion:reduce){.hero::before{animation:none}}
+.video-btns{justify-content:center;margin:14px 0 8px}
+/* v9: contact form, mobile footer, video thumbnail */
+.lead{font-size:1.1em;color:var(--muted)}
+.cform{display:grid;gap:18px;margin:24px 0}
+.cform .row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cform label{display:block;font-size:.85em;font-weight:600;margin-bottom:6px}
+.cform label b,.req{color:var(--accent)}
+.f{width:100%;box-sizing:border-box;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+textarea.f{min-height:150px;resize:vertical}
+.cform .check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.95em}
+.cform .check input{width:18px;height:18px;margin-top:2px;accent-color:var(--accent);flex:none}
+.cform .legal{font-size:.82em;color:var(--muted);border-left:3px solid var(--line);padding-left:12px;margin:0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.cform .actions,.done .actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.cform .error{color:#f87171;margin:0}
+.cform button.btn{cursor:pointer;font:inherit;font-weight:600}
+.done{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:20px;margin:24px 0}
+.done pre{white-space:pre-wrap;font:inherit;font-size:.9em;background:var(--code);padding:14px;border-radius:10px;max-height:240px;overflow:auto}
+.done button.btn{cursor:pointer;font:inherit;font-weight:600}
+.video-play img{opacity:.92}
+@media (max-width:640px){.cform .row{grid-template-columns:1fr}footer{text-align:center}footer p{margin-left:auto;margin-right:auto}}

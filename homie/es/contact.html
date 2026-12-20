@@ -6,7 +6,7 @@
 <title>Contacto · Homie</title>
 <meta name="description" content="Cómo contactar con Homie: ayuda, fallos, ideas, desarrolladores y avisos de seguridad.">
 <link rel="icon" href="../assets/favicon.png">
-<link rel="stylesheet" href="../assets/style.css?v=8">
+<link rel="stylesheet" href="../assets/style.css?v=9">
 </head>
 <body>
 <header class="top"><div class="wrap"><nav>
@@ -19,7 +19,30 @@
 </nav></div></header>
 <main class="wrap doc">
 <h1 id="contact">Contacto</h1>
-<p>Elige el canal que mejor encaje con lo que necesitas.</p>
+<p class="lead">¿Dudas, fallos, ideas o una integración? Escríbenos. Al enviar se abrirá tu app de correo con el mensaje ya preparado.</p>
+<form id="contact-form" class="cform" novalidate data-copied="Copiado">
+<div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+<div class="row">
+<div><label for="cf-name">Nombre <b>*</b></label><input class="f" id="cf-name" autocomplete="name" maxlength="100" required></div>
+<div><label for="cf-email">Email <b>*</b></label><input class="f" id="cf-email" type="email" autocomplete="email" maxlength="200" required></div>
+</div>
+<div class="row">
+<div><label for="cf-topic">Motivo <b>*</b></label><select class="f" id="cf-topic" required><option value="">Elige una opción</option><option>Ayuda o un fallo</option><option>Idea o sugerencia</option><option>Integración de emulador o launcher</option><option>Prensa o colaboración</option><option>Ko-fi o acceso anticipado</option><option>Otro</option></select></div>
+<div><label for="cf-device">Dispositivo y versión de Android</label><input class="f" id="cf-device" maxlength="120" placeholder="p. ej. AYN Thor, Android 13"></div>
+</div>
+<div><label for="cf-msg">Mensaje <b>*</b></label><textarea class="f" id="cf-msg" maxlength="5000" required placeholder="Cuéntanos qué ha pasado o qué tienes en mente"></textarea></div>
+<label class="check"><input type="checkbox" id="cf-accept" required><span>He leído y acepto la <a href="legal.html#privacy">política de privacidad</a> <b>*</b></span></label>
+<p class="legal">Responsable: Víctor Redondo Vargas. Finalidad: responder a tu mensaje. Legitimación: tu consentimiento. Destinatarios: no se ceden datos a terceros. Derechos: acceso, rectificación, supresión y los demás que explica la <a href="legal.html#privacy">política de privacidad</a>.</p>
+<p class="error" id="cf-error" role="alert" hidden>Rellena todos los campos marcados con * y acepta la política de privacidad.</p>
+<div class="actions"><button class="btn primary" type="submit">Enviar</button><span class="req">* Obligatorio</span></div>
+</form>
+<div class="done" id="cf-done" hidden>
+<p>Hemos abierto tu app de correo con el mensaje preparado: solo falta pulsar Enviar. Si no se ha abierto, copia el mensaje y mándalo a <span class="mail" data-mail></span>.</p>
+<pre id="cf-preview"></pre>
+<div class="actions"><button class="btn" type="button" id="cf-copy">Copiar mensaje</button><a class="btn" href="index.html">Volver al inicio</a></div>
+</div>
+<p class="note">Para fallos de seguridad, sigue lo que explica <a href="security.html">Seguridad</a>, y para ayuda rápida el <a data-link="discord" href="#">Discord</a> suele ser más rápido.</p>
+<h2>Otras vías</h2>
 <ul>
 <li><b>Ayuda, fallos e ideas:</b> el <a data-link="discord" href="#">Discord de Homie</a>, donde te pueden ayudar la comunidad y el desarrollador.</li>
 <li><b>Cualquier otra cosa</b> (prensa, colaboraciones, dudas sobre el apoyo): manda un mensaje privado al desarrollador en Discord.</li>
@@ -33,5 +56,6 @@
 <p><a data-link="github" href="#">GitHub</a> · <a data-link="discord" href="#">Discord</a> · <a data-link="kofi" href="#">Ko-fi</a> · <a href="security.html">Seguridad</a> · <a href="contact.html">Contacto</a> · <a href="legal.html">Legal</a></p>
 </div></footer>
 <script src="../assets/links.js?v=4"></script>
+<script src="../assets/contact.js?v=1"></script>
 </body>
 </html>
