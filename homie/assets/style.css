@@ -102,3 +102,14 @@ nav .brand img{object-fit:contain}
 }
 .cta-ico{width:56px;height:56px;color:#5865F2;display:block;margin:0 auto 10px}
 .cta-ico.install{color:var(--accent)}.cta+.cta{margin-top:20px}
+/* v8: animated dot grid behind the hero, like Homie's pause menu (26px spacing, 2px dots, -16deg, one cell per 3.2s) */
+.hero{position:relative;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;left:-50%;top:-50%;width:200%;height:200%;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(circle,var(--dots) 2px,transparent 2.6px);background-size:26px 26px;
+  transform:rotate(-16deg);animation:homie-dots 3.2s linear infinite}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 45%,var(--bg) 100%)}
+:root{--dots:rgba(255,255,255,.15)}
+@media (prefers-color-scheme:light){:root{--dots:rgba(15,23,42,.14)}}
+@keyframes homie-dots{from{background-position:0 0}to{background-position:26px 26px}}
+@media (prefers-reduced-motion:reduce){.hero::before{animation:none}}
