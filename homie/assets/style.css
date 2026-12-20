@@ -81,3 +81,9 @@ nav .brand img{object-fit:contain}
 .cta{margin:40px 0 8px;padding:28px 24px;border-radius:20px;text-align:center;background:linear-gradient(135deg,rgba(34,211,238,.18),rgba(14,116,144,.12));border:1px solid var(--line)}
 .cta h2{margin-top:0}
 .cta p{max-width:640px;margin:0 auto 18px}
+/* v3: four hero buttons in one row under the hero; smaller video */
+.hero-actions{margin-top:26px}
+.hero .hero-actions .btns{justify-content:center;flex-wrap:wrap;gap:12px}
+.video{max-width:720px;margin:12px auto 6px}
+.video-note{text-align:center}
+.video-play img{display:block}
