@@ -22,7 +22,7 @@
 <p>Qué trae cada versión pública de Homie. Las descargas están en <a data-link="releases" href="#">GitHub Releases</a>; quienes apoyan cada mes en <a data-link="kofi" href="#">Ko-fi</a> tienen acceso anticipado a las versiones antes de que lleguen aquí.</p>
 <!-- New releases go on top. Keep EN (changelog.html) and ES (es/changelog.html) in sync. -->
 <section class="release" id="v0.1.2">
-<h2>0.1.2 <small>DATE_ES</small></h2>
+<h2>0.1.2 <small>22 de diciembre de 2026</small></h2>
 <h3>Correcciones</h3>
 <ul>
 <li>Con Cocoon en la AYN Thor, "Continuar" podía dejar el juego suspendido detrás de la pantalla de Cocoon. Ahora el juego siempre vuelve al frente.</li>
@@ -32,10 +32,17 @@
 <li>"Ajustes de la app" desde el menú se abre en la pantalla del juego en consolas de doble pantalla.</li>
 <li>Peanuts Native: el juego se detecta desde su pantalla de carga y, con AYN, Shizuku o root, se pausa de verdad mientras el menú está abierto.</li>
 <li>Eden, Peanuts, GameNative y similares: el juego se reanuda antes al cerrar el menú (el "toca para continuar" apenas se ve).</li>
+<li>PokeDaisy y PPSSPP: el juego se detecta a la primera aunque el emulador recorra su carpeta de ROMs al cargarlo. PokeDaisy ya no muestra "Ajustes del emulador", que solo reanudaba.</li>
+<li>GameNative ya no coge un juego abierto antes en otro emulador.</li>
+<li>ARMSX2: la animación de cierre del menú ya no se corta a la mitad.</li>
+<li>Las fotos de las capturas ya no se ven recortadas mientras se abre el menú, y la tarjeta de logros aparece con un fundido en vez de salir de golpe.</li>
 </ul>
 <h3>Pequeñas mejoras</h3>
 <ul>
 <li>La descarga de la base de LaunchBox (Integraciones) muestra ahora una barra con %, tiempo restante y MB, y se puede cancelar.</li>
+<li>Toca una captura en la tarjeta de capturas del menú para abrirla a pantalla completa.</li>
+<li>"Cerrar juego" usa ahora un icono de X (parecía un botón de apagar). El engranaje junto al Wi-Fi desaparece: toca "Ⓨ Ajustes" (o "Ⓑ Volver", "Ⓐ Seleccionar") en la guía de botones.</li>
+<li>PICO-8: sus juegos muestran el logo del sistema PICO-8.</li>
 <li>Emuladores y juegos: nuevo botón «Recargar la lista de apps», y la lista se actualiza al volver a Homie (aparecen las apps recién instaladas).</li>
 </ul>
 <p>¡Gracias a todos los que avisasteis de fallos en Discord y Reddit! ¿Vienes de la 0.1.1? Se actualiza encima sin perder nada.</p>
