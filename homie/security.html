@@ -51,13 +51,14 @@
 </ul>
 
 <h2>Network</h2>
-<p>Homie has no servers and sends no analytics. It only connects, over HTTPS, to the services you use for game info and covers:</p>
+<p>Homie has no servers and sends no analytics. It only connects, over HTTPS, to the services you use for game info and covers, and to GitHub for updates:</p>
 <ul>
 <li>libretro thumbnails (<code>thumbnails.libretro.com</code>, plus GitHub for the thumbnail index)</li>
 <li>RetroAchievements, if you add your account</li>
 <li>ScreenScraper, if you add your account</li>
 <li>SteamGridDB, if you add your key</li>
 <li>LaunchBox Games Database, for game metadata</li>
+<li>GitHub, to check for new Homie versions (once a day at most on its own; you can turn it off) and to download one when you tap Update</li>
 </ul>
 <p>Unencrypted traffic is blocked, with one exception: <code>127.0.0.1</code>, so Homie can talk to RetroArch and PPSSPP running on the same device. Downloads have size limits, and image links coming from online services are checked before they're fetched.</p>
 
