@@ -142,3 +142,12 @@ nav .brand .brand-logo{width:auto;height:30px;display:block}
 @media (max-width:820px){.hero-logo img{margin:0 auto}}
 .release h2 small{font-size:.6em;font-weight:500;color:var(--muted);margin-left:8px}.release{margin-top:8px}
 .whatsnew{text-align:center;margin:16px 0 0;font-size:.92em}.whatsnew a{color:var(--muted)}
+/* v12: early access block in the changelog */
+.early{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 14%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:20px;padding:20px 24px;margin:24px 0 8px}
+.early h2{border:0;margin-top:4px;padding-top:0}
+.badge{display:inline-block;margin:0;padding:3px 12px;border-radius:999px;background:var(--accent);color:#03202a;font-weight:700;font-size:.8em;letter-spacing:.02em}
+.early-video{margin:16px auto;max-width:340px}
+.early-video video{width:100%;height:auto;border-radius:16px;background:#000;display:block}
+.early .how{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+.public-h{margin-top:40px}
+.doc .early h2{border-top:0;padding-top:0;margin-top:6px}
